@@ -1,0 +1,18 @@
+## NEQ6 sinfín-corona
+
+- [Inicio](Home)
+- [Arquitectura y medida](Arquitectura-y-modelo-de-medida)
+- [Instalación](Instalacion)
+- [Recorrido por la interfaz](Recorrido-por-la-interfaz)
+- [Protocolo y movimiento](Protocolo-y-movimiento)
+- [Flipper Zero](Flipper-Zero)
+- [Configuración del Flipper](Configuracion-del-Flipper)
+- [Protocolo del logger](Protocolo-del-logger-Flipper)
+- [Procedimiento de ensayo](Procedimiento-de-ensayo)
+- [Procedimiento operativo](Procedimiento-operativo-de-calibracion)
+- [Análisis de datos](Analisis-de-datos)
+- [Datos y exportación](Formato-de-datos-y-exportacion)
+- [Registro y diagnóstico](Registro-y-diagnostico)
+- [Resolución de problemas](Resolucion-de-problemas)
+- [Seguridad y autoría](Seguridad-limitaciones-y-autoria)
+- [Referencias](Referencias)
