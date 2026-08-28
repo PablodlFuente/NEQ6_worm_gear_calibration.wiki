@@ -114,23 +114,58 @@ mismas condiciones.
 ## FFT
 
 La corriente se interpola sobre una rejilla temporal uniforme y se aplica una
-ventana de Hann antes de la FFT. Para una duración `T`:
+ventana de Hann antes de la FFT. Las capturas largas se calculan mediante
+Welch con solapamiento, sin reducir toda la adquisición a 4096 puntos. Para una
+duración `T`:
 
 ```text
-resolucion_frecuencia = 1 / T
+resolucion_frecuencia = 1 / T                 (FFT de la captura completa)
+resolucion_frecuencia = f_ADC / N_segmento    (Welch)
 periodo_s = 1 / frecuencia_hz
 periodicidad_angular = periodo_s * velocidad_medida_deg_s
 ```
 
-La interpolación a 4096 puntos facilita la FFT, pero no crea ancho de banda. La
-banda físicamente interpretable sigue limitada por aproximadamente la mitad de
-la tasa ADC efectiva y por la respuesta analógica de la entrada. Los bins por
-encima de ese límite no deben atribuirse a un fenómeno real.
+La frecuencia máxima mostrada nunca supera el Nyquist de la tasa ADC efectiva,
+`f_N = f_ADC/2`. La respuesta analógica de la entrada puede imponer un límite
+práctico inferior.
+
+Cada frecuencia se presenta con una incertidumbre de cuantización de medio bin,
+`±Δf/2`. Al comparar pasadas, dos máximos son compatibles si se solapan sus
+intervalos de resolución, aunque sus centros caigan en bins vecinos. Una
+separación mayor puede proceder de deriva entre relojes, variación real de la
+velocidad o falta de estacionariedad de la señal.
 
 En un test básico se muestran cinco máximos automáticos y selecciones manuales.
 En el extendido se puede seleccionar una pasada, el promedio o superponer todos
 los espectros. También se conservan hasta 40 máximos locales por pasada para el
 análisis comparativo.
+
+En la comparación multipasada, cada señal móvil se reconstruye primero en el
+dominio angular usando el feedback de posición y se refiere a la velocidad
+media del conjunto. Los rasgos mecánicos aparecen así en el mismo bin aunque
+cambien ligeramente la velocidad o la relación entre el reloj ADC y el reloj
+del controlador. La FFT marcada como **Promedio** se calcula sobre la corriente
+promedio de esas señales alineadas, no promediando sus espectros. La captura de
+ruido estacionario conserva necesariamente su eje temporal original.
+
+## Revoluciones superpuestas o independientes
+
+La opción **revs. independientes** cambia el dominio de cálculo, no sólo la
+apariencia de la gráfica:
+
+- Activada: las revoluciones se consideran independientes y se superponen en
+  `0–360°`. El perfil blanco y las estadísticas comparan las vueltas. La FFT
+  promedio alinea los espectros en ciclos/grado y los devuelve a Hz con la
+  velocidad media, sin perder la banda temporal original.
+- Desactivada: las vueltas forman una serie continua en intervalos consecutivos
+  (`0–360°`, `360–720°`, etc.). La línea blanca es la media móvil de la
+  adquisición concatenada; sus estadísticas y FFT usan la serie completa.
+
+La segunda opción proporciona mayor resolución frecuencial por su mayor tiempo
+de observación; la primera facilita valorar la repetibilidad angular entre
+vueltas. Los espectros individuales siguen disponibles para comprobar deriva
+temporal. La interfaz identifica el modo activo en FFT y Estadísticas. El
+selector sólo aparece en tests básicos con dos o más revoluciones.
 
 ### Clasificación comparativa
 
@@ -146,16 +181,11 @@ La clasificación usa tolerancias de coincidencia y es orientativa. Un pico pued
 tener varios orígenes y una componente mecánica puede excitar una resonancia
 eléctrica o estructural.
 
-## Análisis IA opcional
+## Análisis IA (opcional)
 
 ![Análisis IA integrado](images/analisis-ia.png)
 
-Esta función permanece desactivada por defecto. En **Ajustes → Análisis IA**
-se activa el interruptor y se edita un proveedor existente con el lápiz, o se
-añade uno nuevo. La configuración y las respuestas se guardan sólo en el
-navegador del usuario.
-
-Al analizar, la aplicación entrega al proveedor un resumen de la adquisición,
+Al analizar, la aplicación entrega al proveedor (tres por defecto pero se pueden configurar más) un resumen de la adquisición,
 las estadísticas y los picos espectrales; cuando el proveedor lo admite,
 adjunta también los datos. El informe pide tres apartados breves: resultados,
 causas más probables y riesgo. No presupone un defecto concreto: debe valorar
