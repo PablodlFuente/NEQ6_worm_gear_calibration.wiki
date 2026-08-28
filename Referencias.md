@@ -1,5 +1,9 @@
 # Referencias
 
+Esta página reúne las fuentes técnicas que sustentan el protocolo, el modelo
+de movimiento y el análisis. Los enlaces internos abren la documentación y el
+firmware incluidos en el repositorio principal.
+
 ## Protocolo de montura
 
 **[R1]** Sky-Watcher / EQ6, *Protocolo serial SkyWatcher / EQ6 - referencia
